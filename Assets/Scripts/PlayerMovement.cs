@@ -31,19 +31,7 @@ public class PlayerMovement : MonoBehaviour
         MovePlayer();
         RotateCamera();
 
-        if (Input.GetKeyDown(KeyCode.Space))
-        {
-            if (roomVideo == null)
-                roomVideo = FindFirstObjectByType<VideoPlayer>();
-
-            if (roomVideo != null)
-            {
-                if (roomVideo.isPlaying)
-                    roomVideo.Pause();
-                else
-                    roomVideo.Play();
-            }
-        }
+        HandleVideoControls();
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -55,6 +43,62 @@ public class PlayerMovement : MonoBehaviour
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
         }
+    }
+
+    private void HandleVideoControls()
+    {
+        if (roomVideo == null)
+            roomVideo = FindFirstObjectByType<VideoPlayer>();
+
+        if (roomVideo == null)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.K))
+        {
+            if (roomVideo.isPlaying)
+                roomVideo.Pause();
+            else
+                roomVideo.Play();
+        }
+
+        if (Input.GetKeyDown(KeyCode.M))
+            ToggleVideoMute();
+
+        if (Input.GetKeyDown(KeyCode.J))
+            SeekVideo(-10.0);
+
+        if (Input.GetKeyDown(KeyCode.L))
+            SeekVideo(10.0);
+    }
+
+    private void ToggleVideoMute()
+    {
+        if (roomVideo.controlledAudioTrackCount == 0)
+            return;
+
+        if (roomVideo.audioOutputMode == VideoAudioOutputMode.AudioSource)
+        {
+            AudioSource audioSource = roomVideo.GetTargetAudioSource(0);
+            if (audioSource != null)
+                audioSource.mute = !audioSource.mute;
+        }
+        else if (roomVideo.audioOutputMode == VideoAudioOutputMode.Direct)
+        {
+            roomVideo.SetDirectAudioMute(0, !roomVideo.GetDirectAudioMute(0));
+        }
+    }
+
+    private void SeekVideo(double seconds)
+    {
+        if (!roomVideo.isPrepared || !roomVideo.canSetTime)
+            return;
+
+        double end = roomVideo.length;
+        if (roomVideo.frameRate > 0)
+            end -= 1.0 / roomVideo.frameRate;
+
+        double target = System.Math.Max(0.0, roomVideo.time + seconds);
+        roomVideo.time = System.Math.Min(System.Math.Max(0.0, end), target);
     }
 
     private void MovePlayer()
@@ -77,7 +121,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if (controller.isGrounded &&
-            Input.GetKeyDown(KeyCode.J))
+            Input.GetKeyDown(KeyCode.Space))
         {
             verticalVelocity =
                 Mathf.Sqrt(jumpHeight * -2f * gravity);
