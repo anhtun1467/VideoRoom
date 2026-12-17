@@ -16,6 +16,7 @@ public class VideoControls : MonoBehaviour
     [SerializeField] private Text volumeText;
     [SerializeField] private Text playLabel;
     [SerializeField] private Text muteLabel;
+    [SerializeField] private Text loopLabel;
     [SerializeField] private Text cursorHint;
 
     [Header("Playback settings")]
@@ -49,6 +50,7 @@ public class VideoControls : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.J)) SeekBackward();
         if (Input.GetKeyDown(KeyCode.L)) SeekForward();
         if (Input.GetKeyDown(KeyCode.R)) Replay();
+        if (Input.GetKeyDown(KeyCode.O)) ToggleLoop();
 
         bool canSeek = videoPlayer.isPrepared && videoPlayer.canSetTime &&
             videoPlayer.length > 0;
@@ -75,6 +77,8 @@ public class VideoControls : MonoBehaviour
             playLabel.text = videoPlayer.isPlaying ? "K  Tạm dừng" : "K  Phát tiếp";
         if (muteLabel != null)
             muteLabel.text = IsMuted() ? "M  Bật tiếng" : "M  Tắt tiếng";
+        if (loopLabel != null)
+            loopLabel.text = videoPlayer.isLooping ? "O  Lặp: Bật" : "O  Lặp: Tắt";
         if (volumeSlider != null)
             volumeSlider.SetValueWithoutNotify(GetVolume());
         if (volumeText != null)
@@ -90,6 +94,14 @@ public class VideoControls : MonoBehaviour
         if (videoPlayer == null) return;
         if (videoPlayer.isPlaying) videoPlayer.Pause();
         else videoPlayer.Play();
+    }
+
+    public void ToggleLoop()
+    {
+        if (videoPlayer == null) return;
+        videoPlayer.isLooping = !videoPlayer.isLooping;
+        if (loopLabel != null)
+            loopLabel.text = videoPlayer.isLooping ? "O  Lặp: Bật" : "O  Lặp: Tắt";
     }
 
     public void Replay()

@@ -30,7 +30,7 @@ public static class VideoRoomUIBuilder
         if (scene.path != "Assets/VideoRoom.unity" || scene.isDirty)
             return;
         var current = Object.FindFirstObjectByType<VideoControls>();
-        if (current != null && new SerializedObject(current).FindProperty("layoutVersion").intValue >= 3)
+        if (current != null && new SerializedObject(current).FindProperty("layoutVersion").intValue >= 4)
             return;
         Rebuild();
     }
@@ -80,13 +80,14 @@ public static class VideoRoomUIBuilder
         var current = TextAt("CurrentTime", panel, .02f, .095f, 113, 24, "00:00", 17, TextAnchor.MiddleLeft);
         var total = TextAt("TotalTime", panel, .905f, .98f, 113, 24, "00:00", 17, TextAnchor.MiddleRight);
         Slider timeline = MakeSlider("TimelineSlider", panel, .10f, .90f, 111, 28, 0);
-        var replay = MakeButton("ReplayButton", panel, .02f, .195f, 61, 43, "R  Phát lại");
-        var back = MakeButton("SeekBackwardButton", panel, .20f, .345f, 61, 43, "J  -10 giây");
-        var play = MakeButton("PlayPauseButton", panel, .35f, .57f, 61, 43, "K  Tạm dừng");
-        var forward = MakeButton("SeekForwardButton", panel, .575f, .72f, 61, 43, "L  +10 giây");
-        var mute = MakeButton("MuteButton", panel, .725f, .98f, 61, 43, "M  Tắt tiếng");
+        var replay = MakeButton("ReplayButton", panel, .02f, .165f, 61, 43, "R  Phát lại");
+        var back = MakeButton("SeekBackwardButton", panel, .17f, .29f, 61, 43, "J  -10s");
+        var play = MakeButton("PlayPauseButton", panel, .295f, .47f, 61, 43, "K  Tạm dừng");
+        var forward = MakeButton("SeekForwardButton", panel, .475f, .595f, 61, 43, "L  +10s");
+        var mute = MakeButton("MuteButton", panel, .60f, .77f, 61, 43, "M  Tắt tiếng");
 
         TextAt("VolumeLabel", panel, .02f, .15f, 16, 35, "Âm lượng", 17, TextAnchor.MiddleLeft);
+        var loop = MakeButton("LoopButton", panel, .775f, .98f, 61, 43, video.isLooping ? "O  Lặp: Bật" : "O  Lặp: Tắt");
         var minus = MakeButton("VolumeDownButton", panel, .15f, .23f, 16, 35, "-");
         Slider volume = MakeSlider("VolumeSlider", panel, .245f, .82f, 16, 35, 1);
         var plus = MakeButton("VolumeUpButton", panel, .835f, .915f, 16, 35, "+");
@@ -97,6 +98,7 @@ public static class VideoRoomUIBuilder
         UnityEventTools.AddPersistentListener(play.onClick, controls.TogglePlayback);
         UnityEventTools.AddPersistentListener(forward.onClick, controls.SeekForward);
         UnityEventTools.AddPersistentListener(mute.onClick, controls.ToggleMute);
+        UnityEventTools.AddPersistentListener(loop.onClick, controls.ToggleLoop);
         UnityEventTools.AddPersistentListener(minus.onClick, controls.VolumeDown);
         UnityEventTools.AddPersistentListener(plus.onClick, controls.VolumeUp);
         UnityEventTools.AddPersistentListener<float>(timeline.onValueChanged, controls.OnTimelineChanged);
@@ -112,8 +114,9 @@ public static class VideoRoomUIBuilder
         Set(so, "volumeText", volumeText);
         Set(so, "playLabel", play.GetComponentInChildren<Text>());
         Set(so, "muteLabel", mute.GetComponentInChildren<Text>());
+        Set(so, "loopLabel", loop.GetComponentInChildren<Text>());
         Set(so, "cursorHint", hint);
-        so.FindProperty("layoutVersion").intValue = 3;
+        so.FindProperty("layoutVersion").intValue = 4;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         if (Object.FindFirstObjectByType<EventSystem>() == null)
