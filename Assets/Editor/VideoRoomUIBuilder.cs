@@ -30,7 +30,7 @@ public static class VideoRoomUIBuilder
         if (scene.path != "Assets/VideoRoom.unity" || scene.isDirty)
             return;
         var current = Object.FindFirstObjectByType<VideoControls>();
-        if (current != null && new SerializedObject(current).FindProperty("layoutVersion").intValue >= 2)
+        if (current != null && new SerializedObject(current).FindProperty("layoutVersion").intValue >= 3)
             return;
         Rebuild();
     }
@@ -54,8 +54,8 @@ public static class VideoRoomUIBuilder
         if (video == null) throw new System.Exception("VideoPlayer not found");
         var old = GameObject.Find("VideoControlsCanvas");
         if (old != null) Object.DestroyImmediate(old);
-        font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (font == null) throw new System.Exception("Built-in UI font not found");
+        font = AssetDatabase.LoadAssetAtPath<Font>("Assets/Fonts/Inter-Regular.ttf");
+        if (font == null) throw new System.Exception("Inter UI font asset not found");
 
         var canvasGo = new GameObject("VideoControlsCanvas", typeof(RectTransform), typeof(Canvas),
             typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -113,7 +113,7 @@ public static class VideoRoomUIBuilder
         Set(so, "playLabel", play.GetComponentInChildren<Text>());
         Set(so, "muteLabel", mute.GetComponentInChildren<Text>());
         Set(so, "cursorHint", hint);
-        so.FindProperty("layoutVersion").intValue = 2;
+        so.FindProperty("layoutVersion").intValue = 3;
         so.ApplyModifiedPropertiesWithoutUndo();
 
         if (Object.FindFirstObjectByType<EventSystem>() == null)
@@ -192,7 +192,7 @@ public static class VideoRoomUIBuilder
         button.colors = colors;
         var label = CreateRect("Label", rt, Vector2.zero, Vector2.one,
             Vector2.zero, new Vector2(-8, -4), new Vector2(.5f, .5f));
-        ConfigureText(label, text, 18, TextAnchor.MiddleCenter);
+        ConfigureText(label, text, 20, TextAnchor.MiddleCenter);
         return button;
     }
 
