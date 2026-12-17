@@ -9,14 +9,20 @@ public class PlayerMovement : MonoBehaviour
     public float jumpHeight = 1.2f;
     public float gravity = -9.81f;
     public Transform playerCamera;
+    [Header("Fall recovery")]
+    public float fallResetY = -4f;
 
     private CharacterController controller;
     private float xRotation;
     private float verticalVelocity;
+    private Vector3 spawnPosition;
+    private Quaternion spawnRotation;
 
     private void Start()
     {
         controller = GetComponent<CharacterController>();
+        spawnPosition = transform.position;
+        spawnRotation = transform.rotation;
         SetCursorLocked(true);
     }
 
@@ -25,8 +31,25 @@ public class PlayerMovement : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Tab))
             SetCursorLocked(Cursor.lockState != CursorLockMode.Locked);
 
+        if (transform.position.y < fallResetY)
+        {
+            Respawn();
+            return;
+        }
+
         MovePlayer();
         RotateCamera();
+    }
+
+    public void Respawn()
+    {
+        controller.enabled = false;
+        transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+        verticalVelocity = 0f;
+        xRotation = 0f;
+        if (playerCamera != null)
+            playerCamera.localRotation = Quaternion.identity;
+        controller.enabled = true;
     }
 
     private void SetCursorLocked(bool locked)
