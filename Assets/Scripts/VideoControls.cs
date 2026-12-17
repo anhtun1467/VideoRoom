@@ -21,6 +21,8 @@ public class VideoControls : MonoBehaviour
     [Header("Playback settings")]
     [SerializeField] private float seekSeconds = 10f;
 
+    [SerializeField, HideInInspector] private int layoutVersion;
+
     private bool pendingSeek;
     private float preview;
     private float seekDeadline;
@@ -164,6 +166,9 @@ public class VideoControls : MonoBehaviour
         if (audioSource != null) audioSource.volume = value;
         else if (HasDirectAudio()) videoPlayer.SetDirectAudioVolume(0, value);
     }
+
+    public void VolumeDown() { OnVolumeChanged(GetVolume() - 0.1f); }
+    public void VolumeUp() { OnVolumeChanged(GetVolume() + 0.1f); }
 
     private static string FormatTime(double seconds)
     {
