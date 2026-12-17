@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Video;
 
 [RequireComponent(typeof(CharacterController))]
 public class PlayerMovement : MonoBehaviour
@@ -12,12 +13,14 @@ public class PlayerMovement : MonoBehaviour
     public Transform playerCamera;
 
     private CharacterController controller;
+    private VideoPlayer roomVideo;
     private float xRotation;
     private float verticalVelocity;
 
     private void Start()
     {
         controller = GetComponent<CharacterController>();
+        roomVideo = FindFirstObjectByType<VideoPlayer>();
 
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
@@ -27,6 +30,20 @@ public class PlayerMovement : MonoBehaviour
     {
         MovePlayer();
         RotateCamera();
+
+        if (Input.GetKeyDown(KeyCode.Space))
+        {
+            if (roomVideo == null)
+                roomVideo = FindFirstObjectByType<VideoPlayer>();
+
+            if (roomVideo != null)
+            {
+                if (roomVideo.isPlaying)
+                    roomVideo.Pause();
+                else
+                    roomVideo.Play();
+            }
+        }
 
         if (Input.GetKeyDown(KeyCode.Escape))
         {
@@ -60,7 +77,7 @@ public class PlayerMovement : MonoBehaviour
         }
 
         if (controller.isGrounded &&
-            Input.GetKeyDown(KeyCode.Space))
+            Input.GetKeyDown(KeyCode.J))
         {
             verticalVelocity =
                 Mathf.Sqrt(jumpHeight * -2f * gravity);
